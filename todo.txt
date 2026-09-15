@@ -1,0 +1,28 @@
+
+fusion with gyro, acc and mag i samma ekf, estimering av bias med
+för detta gör quanterion och ekf, 
+bra bias initiering mycket viktigt för vi använder ekf. annars kan linearsering fastna 
+
+
+skapa en ny kod för magnomter, tidigare inte bra initiera själv ist
+mag 200hz inte en multiple för IMU, behövs ha 50hz för lättare ekf beräkning
+detta gör att uppdateringen är en multiple ifrån
+glöm inte göra outlier filter?
+
+hitta bra sätt att strukuera koden testa nya saker som struct osv
+
+framtiden:
+använd kamera för objekt undvikning och mission plannering
+använda gps för att veta position av drönare
+
+position estimering krävs gps + imu sensor fusion
+många states med orientering, position, hastgihet etc
+testa implemtnera mag calibreningen med ceres
+
+
+
+// CALIBRATION PROCEDURE
+använda collectmag och printmag för att printa ut mag värden ide (teensy)
+kopiera in printade magvärden in i csv fil i clibration mappen
+kör make main, ./main (c++) som skriver ut A och b
+skriv in dessa parametar i teensy

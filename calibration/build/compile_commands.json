@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/jonat/workshop_boat/calibration/build",
+  "command": "/usr/bin/c++ -DGFLAGS_IS_A_DLL=0 -DGLOG_CUSTOM_PREFIX_SUPPORT -I/home/jonat/workshop_boat/calibration/include -isystem /usr/include/eigen3 -Wall -Wextra -Wpedantic -o CMakeFiles/main.dir/src/calibration.cpp.o -c /home/jonat/workshop_boat/calibration/src/calibration.cpp",
+  "file": "/home/jonat/workshop_boat/calibration/src/calibration.cpp",
+  "output": "CMakeFiles/main.dir/src/calibration.cpp.o"
+}
+]

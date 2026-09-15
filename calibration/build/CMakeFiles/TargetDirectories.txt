@@ -1,0 +1,3 @@
+/home/jonat/workshop_boat/calibration/build/CMakeFiles/main.dir
+/home/jonat/workshop_boat/calibration/build/CMakeFiles/edit_cache.dir
+/home/jonat/workshop_boat/calibration/build/CMakeFiles/rebuild_cache.dir
