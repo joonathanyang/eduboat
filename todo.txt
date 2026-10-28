@@ -1,13 +1,32 @@
-
 fusion with gyro, acc and mag i samma ekf, estimering av bias med
 för detta gör quanterion och ekf, 
 bra bias initiering mycket viktigt för vi använder ekf. annars kan linearsering fastna 
 
 
-skapa en ny kod för magnomter, tidigare inte bra initiera själv ist
 mag 200hz inte en multiple för IMU, behövs ha 50hz för lättare ekf beräkning
-detta gör att uppdateringen är en multiple ifrån
-glöm inte göra outlier filter?
+
+att göra:
+alla sensorer får endast ha updatering frekvens samma eller multiple
+innovations studering, då ekf inte garanterar konvergens, detta fall ändra på matriser
+
+orientering beräknas med endast g, så a = 0. Om accerations finns:
+Mahalanobis distance: 
+-antigen kasta bort mätningen helt, outlier rejection -> normal time update
+-adaptiv R, mjukare -> normal time update
+-bäst är att först testa |a| > 9.82 och sen mahalnaobis distance -> adaptiv R
+
+Initering av Q, R, P, gyro bias, acc bias, magvektor B ska vara bra.
+
+Normalisering av kvanterion, använd rätt rotations matris från joan sola
+
+Magnometer mätning ska bara korrigera yaw, det ska inte påverka pitch och roll. Hitta H som gör detta
+
+att studrea:
+läs på om observerbarhet
+convrege av ekf med flera states
+propagation of noises
+flera states, postition och hastighet från gps
+loose coopling vs tight
 
 hitta bra sätt att strukuera koden testa nya saker som struct osv
 
