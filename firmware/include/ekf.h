@@ -15,14 +15,13 @@ class Ekf
 {
 private:
   
-  Eigen::Vector3d state;
+  Eigentype::Vector7d state;
   Eigentypes::Matrix7d P;  
 
 public:
 
   Ekf();
   void timeUpdate(const Eigen::Vector3d& omega, 
-                  const Eigen::Vector3d& q,
                   const attitude::Config&);
 
   void measurmentUpdateAcc();  
