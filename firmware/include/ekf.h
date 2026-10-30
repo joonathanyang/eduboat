@@ -20,10 +20,15 @@ private:
 
 public:
 
-  Ekf();
+  Ekf(const attitude::Config&);
+  
   void timeUpdate(const Eigen::Vector3d& omega, 
                   const attitude::Config&);
 
+  //compare with simplifed time update
+  void timeUpdate2(const Eigen::Vector3d& omega, 
+                  const attitude::Config&);
+  
   void measurmentUpdateAcc();  
   
   void measurmentUpdateMag();  
