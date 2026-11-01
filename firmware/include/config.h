@@ -26,8 +26,8 @@ namespace attitude
     const Eigen::Vector3d m0 = Eigen::Vector3d(0, 0, 0);
 
     //uncertainty in P initation
-    const double quant_var = 0.1;
-    const double b0_var = 1e-3;
+    const double quant_error_var = 0.1;
+    const double b0_error_var = 1e-3;
   };
 }
 
