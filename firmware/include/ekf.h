@@ -22,6 +22,7 @@ public:
 
   Ekf(const attitude::Config&);
   
+  
   void timeUpdate(const Eigen::Vector3d& omega, 
                   const attitude::Config&);
 
@@ -29,7 +30,7 @@ public:
   void timeUpdate2(const Eigen::Vector3d& omega, 
                   const attitude::Config&);
   
-  void measurmentUpdateAcc();  
+  void measurmentUpdateAcc(const attitude::Config&);  
   
   void measurmentUpdateMag();  
 

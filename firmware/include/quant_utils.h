@@ -3,6 +3,11 @@
 
 #include <ArduinoEigenDense.h>
 
+namespace attitude 
+{
+  class Config; 
+}
+
 namespace quant
 {
   // functions beloow are used for time update
@@ -31,7 +36,7 @@ namespace quant
   }
 
   // Quanterion rotation av joan sol
-  inline Eigen::Matrix3d Rot(const Eigen::Vector4d& q)
+  inline Eigen::Matrix3d rotMat(const Eigen::Vector4d& q)
   {
     const double r00 = q(0)*q(0) + q(1)*q(1) - q(2)*q(2) - q(3)*q(3);
     const double r11 = q(0)*q(0) - q(1)*q(1) + q(2)*q(2) - q(3)*q(3);
@@ -51,6 +56,24 @@ namespace quant
   }
 
   //used for measuremnet update
+  inline Eigen::Vector3d h_Omega(
+      const Eigen::Vector4d& q,
+      const Eigen::Vector3d& ref_vec)
+  {
+    Eigen::Matrix3d rot_mat = rotMat(q);
+    Eigen::MatrixXd ref_vec;
+  
+    return rot_mat * ref_vec;
+  }
+
+  inline Eigentype::Matrix3x12 dh_dq(
+      const Eigen::Vector4d& q,
+      const Eigen::Vector3d& ref_vec) 
+  {
+    Eigentype::Matrix3x4 dh_dq1;
+    Eigentype::Matrix3x4 dh_dq2;
+    Eigentype::Matrix3x4 dh_dq3;
+  }
 
 }
 
