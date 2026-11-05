@@ -4,9 +4,9 @@
 
 Ekf::Ekf(const attitude::Config& cfg): P(P), state(state)
 {
-  //quanterions are zero at start, initialize Q_bias as the mean offset in gyro measurments
+  //quanterions are zero at start, initialize bias as the mean offset in gyro measurments
   state.head<4>().setZero();
-  state.tail<3>() = cfg.Q_bias;
+  state.tail<3>() = cfg.b0;
 
   //how certain we are on the state initations, have a margin for better convergence
   P.diagonal() << Eigen::Vector4d::Ones() * cfg.quant_error_var, // in rad^2
@@ -34,7 +34,7 @@ void Ekf::timeUpdate(
   Eigentype::Matrix7x3 L = Lv * dt;
   
   // perform time update, ie predict orientation
-  P = F * P * F.transpose() + L * cfg.Q_til * L.transpose(); 
+  P = F * P * F.transpose() + L * cfg.Q_gyro_d * L.transpose(); 
 
   //use disctrized fk-1 not continues qdot. bias is not predicted
   Eigen::Vector4d fk_1 = q + dt * 0.5 * quant::Somega(omega - bg) * q;
@@ -80,6 +80,11 @@ void Ekf::measurmentUpdateAcc(const attitude::Config& cfg)
 {
   //linearize by computing jacobians
 }
+
+//initeringen ska inte var cfg.Q_bias, då detta är en covmat
+//den ska bara bara vara en vektor b0 av mean värderna, fixa detta
+
+//initera bias state som b0, osäkerheten kommer ändras i timeupdatedvs P, men själva värdet av bias ändra genom b = b + Qbias förrens i mearsument update där Kalman gain löser det
 
 
 

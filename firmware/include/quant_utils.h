@@ -14,11 +14,13 @@ namespace quant
   inline Eigen::Matrix4d Somega(const Eigen::Vector3d& omega)
   {
     Eigen::Matrix4d s_mat;
+
+    const double omega_x = omega(0), omega_y = omega(1), omega_z = omega(2);
     
-    s_mat << 0.0, -omega(0), -omega(1), -omega(2),
-             omega(0), 0.0, omega(2), -omega(1),
-             omega(1), -omega(2), 0.0, omega(0),
-             omega(2), omega(1), -omega(0), 0.0;
+    s_mat << 0.0,  -omega_x,  -omega_y,  -omega_z,
+             omega_z,   0.0,   omega_z,  -omega_y,
+             omega_y,  -omega_z,   0.0,   omega_x,
+             omega_z,   omega_y,  -omega_x,   0.0;
 
     return s_mat;
   }
@@ -26,11 +28,12 @@ namespace quant
   inline Eigen::Matrix<double, 4, 3> Sdash(const Eigen::Vector4d& q)
   {
     Eigen::Matrix<double, 4, 3>  s_dash;
+    const double qw = q(0), qx = q(1), qy = q(2), qz = q(3);
     
-    s_dash << -q(1), -q(2), -q(3),
-               q(0), -q(3), q(2),
-               q(3), q(0), -q(1), 
-              -q(2), q(1), q(0);
+    s_dash << -qx,  -qy,  -qz,
+               qw,  -qz,   qy,
+               qz,   qw,  -qx, 
+              -qy,   qx,   qw;
 
     return s_dash;
   }
@@ -38,13 +41,16 @@ namespace quant
   // Quanterion rotation av joan sol
   inline Eigen::Matrix3d rotMat(const Eigen::Vector4d& q)
   {
-    const double r00 = q(0)*q(0) + q(1)*q(1) - q(2)*q(2) - q(3)*q(3);
-    const double r11 = q(0)*q(0) - q(1)*q(1) + q(2)*q(2) - q(3)*q(3);
-    const double r22 = q(0)*q(0) - q(1)*q(1) - q(2)*q(2) + q(3)*q(3);
 
-    const double r01 = 2*(q(1)*q(2) - q(0)*q(3)), r02 = 2*(q(1)*q(3) + q(0)*q(2));
-    const double r10 = 2*(q(1)*q(2) + q(0)*q(3)), r12 = 2*(q(2)*q(3) - q(0)*q(1));
-    const double r20 = 2*(q(1)*q(3) - q(0)*q(2)), r21 = 2*(q(2)*q(3) + q(0)*q(1));
+    const double qw = q(0), qx = q(1), qy = q(2), qz = q(3);
+    
+    const double r00 = qw*qw + qx*qx - qy*qy - qz*qz;
+    const double r11 = qw*qw - qx*qx + qy*qy - qz*qz;
+    const double r22 = qw*qw - qx*qx - qy*qy + qz*qz;
+
+    const double r01 = 2*(qx*qy - qw*qz), r02 = 2*(qx*qz + qw*qy);
+    const double r10 = 2*(qx*qy + qw*qz), r12 = 2*(qy*qz - qw*qx);
+    const double r20 = 2*(qx*qz - qw*qy), r21 = 2*(qy*qz + qw*qx);
 
     Eigen::Matrix3d rot_mat;
 
@@ -60,21 +66,34 @@ namespace quant
       const Eigen::Vector4d& q,
       const Eigen::Vector3d& ref_vec)
   {
-    Eigen::Matrix3d rot_mat = rotMat(q);
-    Eigen::MatrixXd ref_vec;
+    const Eigen::Matrix3d rot_mat = rotMat(q);
+    const Eigen::MatrixXd ref_vec;
   
     return rot_mat * ref_vec;
   }
-
+  
+  //partial derivites
   inline Eigentype::Matrix3x12 dh_dq(
       const Eigen::Vector4d& q,
       const Eigen::Vector3d& ref_vec) 
   {
-    Eigentype::Matrix3x4 dh_dq1;
-    Eigentype::Matrix3x4 dh_dq2;
-    Eigentype::Matrix3x4 dh_dq3;
-  }
+    const double qw = q(0), qx = q(1), qy = q(2), qz = q(3)
+    const Eigentype::Matrix3x4 dh_dq1, dh_dq2, dh_dq3;
+    
+    dh_dq1 <<  2*qw,  2*qx, -2*qy, -2*qz,
+               2*qz,  2*qy,  2*qx,  2*qz,
+              -2*qy,  2*qz, -2*qw,  2*qx;
 
+    dh_dq2 << -2*qz,  2*qy,  2*qx, -2*qw,
+               2*qw, -2*qx,  2*qy, -2*qz,
+               2*qx,  2*qw,  2*qz,  2*qy;
+
+    dh_dq3 <<  2*qy,  2*qz,  2*qw,  2*qx,
+              -2*qx, -2*qw,  2*qz,  2*qy,
+               2*qw, -2*qx, -2*qy,  2*qz;
+
+    return {dh_dq1, dh_dq2, dh_dq3};
+  }
 }
 
 #endif
