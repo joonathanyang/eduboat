@@ -6,7 +6,7 @@ Ekf::Ekf(const attitude::Config& cfg): P(P), state(state)
 {
   //quanterions are zero at start, initialize bias as the mean offset in gyro measurments
   state.head<4>().setZero();
-  state.tail<3>() = cfg.b0;
+  state.tail<3>() = cfg.bg0;
 
   //how certain we are on the state initations, have a margin for better convergence
   P.diagonal() << Eigen::Vector4d::Ones() * cfg.quant_error_var, // in rad^2
@@ -76,9 +76,24 @@ void Ekf::timeUpdate2(
   state.head<4>() = fk_1.normalized();
 }
 
-void Ekf::measurmentUpdateAcc(const attitude::Config& cfg)
+void Ekf::measurmentUpdateAcc(
+    const Eigen::Vector3d& acc_meas,
+    const attitude::Config& cfg,
+    const Eigen::Vector4d& q)
 {
   //linearize by computing jacobians
+  const Eigentype::Matrix3x12 jacobians = quant::dh_dq(q, cfg.g0);
+  const Eigentype::Matrix3x4 dh_dq3 = jacobians.middleCols<4>(8);
+  const Eigen::Matrix3d dh_db = Eigen::Matrix3d::Zero();
+
+  Eigentype::Matrix3x7 H << dh_dq3, dh_db;
+  H = cfg.g0(2) *  H;
+  const Eigen::Matrix3d M = Eigen::Matrix3d::Identity();
+  
+  const auto S = H * P * H.transpose() + M * cfg.Ra_d * M.transpose(); 
+  const auto K = P * H.transpose() * S.inverse();
+  state =  state + K * ((acc_means - cfg.ba0) - )
+ 
 }
 
 //initeringen ska inte var cfg.Q_bias, då detta är en covmat
