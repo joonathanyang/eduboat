@@ -97,9 +97,9 @@ void Magnetometer::collectAndPrint()
     Eigen::Vector3d raw_mag = read();
     Serial.print(raw_mag(0));
     Serial.print(",");
-    Serial.print(raw_mag(1);
+    Serial.print(raw_mag(1));
     Serial.print(",");
-    Serial.println(raw_mag(2);
+    Serial.println(raw_mag(2));
     delay(SAMPLE_PERIOD_MS);
   }
 }

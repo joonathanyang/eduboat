@@ -1,9 +1,8 @@
 #ifndef COMPASS_H
 #define COMPASS_H
 
-#include <Arduino.h>
+#include <ArduinoEigenDense.h>
 #include <Wire.h>
-#include <Eigen/Dese>
 
 class Magnetometer
 {

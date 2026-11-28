@@ -4,10 +4,8 @@
 #include <ArduinoEigenDense.h>
 #include "eigen_typs.h" 
 #include "config.h"
-#include "../../calibration/include/calibration.h"
 
 //forward declaration
-class Calibration;
 namespace attitude 
 {
   class Config; 
@@ -19,11 +17,12 @@ private:
   
   Eigentype::Vector7d state;
   Eigentypes::Matrix7d P;  
+  Eigen::Matrix3d A_inv;
+  Eigen::Vector3d b;
 
 public:
 
   Ekf(const attitude::Config&);
-  
   
   void timeUpdate(const Eigen::Vector3d& omega, 
                   const attitude::Config&);
@@ -38,8 +37,7 @@ public:
   
   void measurmentUpdateMag(const Eigen::Vector3d&,
                            const attitude::Config&,
-                           const Eigen::Vector4d&,
-                           const Calibration&);  
+                           const Eigen::Vector4d&);  
 
   
 };

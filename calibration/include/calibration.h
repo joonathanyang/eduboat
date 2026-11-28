@@ -15,11 +15,8 @@ public:
   //estimated calibrations parameters and saves them
   void ellipsoidFit(Eigen::Matrix<double,3, 2000> mag_data);
 
-  //prints Ainv and b
+  //prints Ainv and b, hard code into firmware
   void printParams();
-  
-  const Eigen::Vector3d applyCal(const Eigen::Vector3d&);
-
 };
 
 #endif

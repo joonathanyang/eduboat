@@ -1,12 +1,13 @@
 #include "../include/gps.h"
 
-//pins in constructor more modulare
-GPS::GPS(const int RXpin, const int TXpin)
-  :gpsSerial(RXpin, TXpin)
-  {
-    //begin, better here than in setup
-    gpsSerial.begin(9600);
-  }
+//ex serial 1 corresponds to rx = 0, tx =1 
+GPS::GPS(HardwareSerial& port)
+  :gpsSerial(port) {}
+
+void GPS::beginGps(uint32_t baud)
+{
+  gpsSerial.begin(baud);
+}
 
 void GPS::updateGps()
 {

@@ -1,4 +1,4 @@
-#include "../include/ekf.h"
+#include "ekf.h"
 #include "../include/quant_utils.h"
 #include <ArduinoEigenDense.h>
 #include <cmath>
@@ -12,6 +12,8 @@ Ekf::Ekf(const attitude::Config& cfg): P(P), state(state)
   //how certain we are on the state initations, have a margin for better convergence
   P.diagonal() << Eigen::Vector4d::Ones() * cfg.quant_error_var, // in rad^2
                   Eigen::Vector3d::Ones() * cfg.b0_error_var;    // in (rad/s)^2, mean 0 
+
+  //init mag calibrations from calibration
 }
 
 void Ekf::timeUpdate(
@@ -77,7 +79,7 @@ void Ekf::timeUpdate2(
   state.head<4>() = fk_1.normalized();
 }
 
-//inovation gating med chi test och mah samt normtest
+//inovation gating with chi test and mah, normtest. 250 hz
 void Ekf::measurmentUpdateAcc(
     const Eigen::Vector3d& acc_meas,
     const attitude::Config& cfg,
@@ -102,14 +104,13 @@ void Ekf::measurmentUpdateAcc(
   state.head<4>() = state.head<4>().normalized();
 }
 
-//only compensates for yaw
+//only compensates for yaw. 50hz 
 void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas,
                               const attitude::Config& cfg,
-                              const Eigen::Vector4d& q,
-                              const Calibration& calOBJ)
+                              const Eigen::Vector4d& q)
 {
   //m0 has to be in worldframe
-  const Eigen::Vector3d cm = calOBJ.applyCal(mag_meas).normalized();
+  const Eigen::Vector3d cm = A_inv * (mag_meas - b).normalized();
   const Eigen::Matrix3d sensor2World = quant::rotMat(q);
   const Eigen::Vector3d h = sensor2World * cm;
   const Eigen::Vector3d ref_vec << std::hypot(h.x(),h.y()),

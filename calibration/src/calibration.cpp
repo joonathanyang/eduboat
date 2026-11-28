@@ -90,11 +90,5 @@ void Calibration::printParams()
   std::cout << "b: " << b << std::endl;
 }
 
-const Eigen::Vector3d Calibration::applyCal(
-    const Eigen::Vector3d& mag_meas)
-{
-  return A_inv * (mag_meas - b);
-}
-
 
 
