@@ -66,7 +66,7 @@ namespace quant
       const Eigen::Vector4d& q,
       const Eigen::Vector3d& ref_vec)
   {
-    const Eigen::Matrix3d rot_mat = rotMat(q);
+    const Eigen::Matrix3d rot_mat = rotMat(q).transpose();
     const Eigen::MatrixXd ref_vec;
   
     return rot_mat * ref_vec;
@@ -74,8 +74,7 @@ namespace quant
   
   //partial derivites
   inline Eigentype::Matrix3x12 dh_dq(
-      const Eigen::Vector4d& q,
-      const Eigen::Vector3d& ref_vec) 
+      const Eigen::Vector4d& q) 
   {
     const double qw = q(0), qx = q(1), qy = q(2), qz = q(3)
     const Eigentype::Matrix3x4 dh_dq1, dh_dq2, dh_dq3;

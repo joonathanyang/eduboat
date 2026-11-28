@@ -4,8 +4,10 @@
 #include <ArduinoEigenDense.h>
 #include "eigen_typs.h" 
 #include "config.h"
+#include "../../calibration/include/calibration.h"
 
 //forward declaration
+class Calibration;
 namespace attitude 
 {
   class Config; 
@@ -30,9 +32,14 @@ public:
   void timeUpdate2(const Eigen::Vector3d& omega, 
                   const attitude::Config&);
   
-  void measurmentUpdateAcc(const attitude::Config&);  
+  void measurmentUpdateAcc(const Eigen::Vector3d&,
+                           const attitude::Config&,
+                           const Eigen::Vector4d&);  
   
-  void measurmentUpdateMag();  
+  void measurmentUpdateMag(const Eigen::Vector3d&,
+                           const attitude::Config&,
+                           const Eigen::Vector4d&,
+                           const Calibration&);  
 
   
 };

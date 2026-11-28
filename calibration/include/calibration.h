@@ -17,6 +17,9 @@ public:
 
   //prints Ainv and b
   void printParams();
+  
+  const Eigen::Vector3d applyCal(const Eigen::Vector3d&);
+
 };
 
 #endif

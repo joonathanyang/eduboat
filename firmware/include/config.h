@@ -24,9 +24,8 @@ namespace attitude
     //konstant bias, initereras med kalibrering
     const Eigen::Vector3d ba0 = Eigen::Vector3d(0, 0, 0);
 
-    const Eigen::Vector3d Rm = Eigen::Vector3d(0, 0, 0).asDiagonal();
+    const Eigen::Vector3d Rm_d = Eigen::Vector3d(0, 0, 0).asDiagonal();
     const Eigen::Vector3d g0 = Eigen::Vector3d(0, 0, -9.81);
-    const Eigen::Vector3d m0 = Eigen::Vector3d(0, 0, 0);
 
     //uncertainty in initation
     const double quant_error_var = 0.1;

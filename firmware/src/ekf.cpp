@@ -1,10 +1,11 @@
 #include "../include/ekf.h"
 #include "../include/quant_utils.h"
 #include <ArduinoEigenDense.h>
+#include <cmath>
 
 Ekf::Ekf(const attitude::Config& cfg): P(P), state(state)
 {
-  //quanterions are zero at start, initialize bias as the mean offset in gyro measurments
+  //quanterions are zero at start, initialize bias as the mean offset in gyro measurments, ie consant gyro noise 
   state.head<4>().setZero();
   state.tail<3>() = cfg.bg0;
 
@@ -50,14 +51,14 @@ void Ekf::timeUpdate2(
 {
   const Eigen::Vector4d q = state.head<4>(); 
   const Eigen::Vector3d bg = state.tail<3>();
-  const Eigentype::Matrix7d Q_bias = Eigentype::Matrix7d::Zero();
+  Eigentype::Matrix7d Q_bias = Eigentype::Matrix7d::Zero();
   Q_bias.bottomRightCorner<3,3>() = cfg.Q_bias_d;
 
   //compute Jakobians. Subtract bias to be more accurate
   Eigentype::Matrix7d A = Eigentype::Matrix7d::Zero();
   A.topRows<4>() << 0.5*quant::Somega(omega - bg), -0.5*quant::Sdash(q);
  
-  //bias is not driven by gyro noise
+  //bias is not driven by gyro noise, drivs a biasnoise, ej i state
   Eigentype::Matrix7x3 Lv;
   Lv << 0.5*quant::Sdash(q),
         Eigen::Matrix3d::Zero();
@@ -76,31 +77,67 @@ void Ekf::timeUpdate2(
   state.head<4>() = fk_1.normalized();
 }
 
+//inovation gating med chi test och mah samt normtest
 void Ekf::measurmentUpdateAcc(
     const Eigen::Vector3d& acc_meas,
     const attitude::Config& cfg,
     const Eigen::Vector4d& q)
 {
-  //linearize by computing jacobians
-  const Eigentype::Matrix3x12 jacobians = quant::dh_dq(q, cfg.g0);
-  const Eigentype::Matrix3x4 dh_dq3 = jacobians.middleCols<4>(8);
-  const Eigen::Matrix3d dh_db = Eigen::Matrix3d::Zero();
+  const Eigen::Vector3d yhat = quant::h_Omega(q, cfg.g0);
 
-  Eigentype::Matrix3x7 H << dh_dq3, dh_db;
-  H = cfg.g0(2) *  H;
+  //linearize by computing jacobians
+  const Eigentype::Matrix3x12 jacobians = quant::dh_dq(q);
+  Eigentype::Matrix3x7 H = Eigentype::Matrix3x7::Zero();
+  H.leftCols<4>() = cfg.g0(2) * jacobians.middleCols<4>(8);
+
+  //bias uppdateras av kalman gain, predictas ej i timeupdate
   const Eigen::Matrix3d M = Eigen::Matrix3d::Identity();
-  
-  const auto S = H * P * H.transpose() + M * cfg.Ra_d * M.transpose(); 
-  const auto K = P * H.transpose() * S.inverse();
-  state =  state + K * ((acc_means - cfg.ba0) - )
- 
+  const Eigen::Matrix3d S = H * P * H.transpose() + M * cfg.Ra_d * M.transpose(); 
+  const Eigentype::Matrix7x3 K = P * H.transpose() * S.inverse();
+
+  //innovation should be gaussian
+  state =  state + K * ((acc_meas - cfg.ba0) - yhat);
+  P = (Eigentype::Matrix7d::Identity() - K * H) * P;
+
+  state.head<4>() = state.head<4>().normalized();
 }
 
-//initeringen ska inte var cfg.Q_bias, då detta är en covmat
-//den ska bara bara vara en vektor b0 av mean värderna, fixa detta
+//only compensates for yaw
+void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas,
+                              const attitude::Config& cfg,
+                              const Eigen::Vector4d& q,
+                              const Calibration& calOBJ)
+{
+  //m0 has to be in worldframe
+  const Eigen::Vector3d cm = calOBJ.applyCal(mag_meas).normalized();
+  const Eigen::Matrix3d sensor2World = quant::rotMat(q);
+  const Eigen::Vector3d h = sensor2World * cm;
+  const Eigen::Vector3d ref_vec << std::hypot(h.x(),h.y()),
+                                   0.0,
+                                   h.z();
 
-//initera bias state som b0, osäkerheten kommer ändras i timeupdatedvs P, men själva värdet av bias ändra genom b = b + Qbias förrens i mearsument update där Kalman gain löser det
+  const Eigen::Vector3d yhat = quant::h_Omega(q,ref_vec);
+  const Eigentype::Matrix3x12 jacobians = quant::dh_dq(q);
+  Eigentype::Matrix3x11 H = Eigentype::Matrix3x11::Zero();
+  H.leftCols<4>() = ref_vec.x() * jacobians.middleCols<4>(4);
+  H.middleCols<4>(4) = ref_vec.z() * jacobians.middleCols<4>(8);
+
+  const Eigen::Matrix3d M = Eigen::Matrix3d::Identity();
+  const Eigen::Matrix3d S = H * P * H.transpose() + M * cfg.Rm_d * M.transpose(); 
+  const Eigentype::Matrix7x3 K = P * H.transpose() * S.inverse();
+
+  //innovation should be gaussian
+  state =  state + K * (mag_meas - yhat);
+  P = (Eigentype::Matrix7d::Identity() - K * H) * P;
+
+  state.head<4>() = state.head<4>().normalized();
+ 
+  //norm of meas should be 1
+}
 
 
+//cross coupling fixa för acc, samt separaera acc noise och bias
+//borde studera innovationen se att den är gaussian
+//gyro borde scalfactor fixas se woodman
 
-
+//fixa innvovations gaintg för mag och acc

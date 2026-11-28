@@ -49,9 +49,10 @@ void Calibration::ellipsoidFit(
   Eigen::Vector3d b_ceres = Eigen::Vector3d::Zero();
   
   //residual blocks needs pointers to the params 
-  double *ptr2_Ainv = A_inv.data();
-  double *ptr2_b = b.data();
+  double *ptr2_Ainv = A_inv_ceres.data();
+  double *ptr2_b = b_ceres.data();
 
+  //inovation gating 
   ceres::Problem problem;
   for (int i = 0; i < mag_data.cols() ; i++)
   {
@@ -88,3 +89,12 @@ void Calibration::printParams()
   std::cout << "Ainv: " << A_inv << std::endl;
   std::cout << "b: " << b << std::endl;
 }
+
+const Eigen::Vector3d Calibration::applyCal(
+    const Eigen::Vector3d& mag_meas)
+{
+  return A_inv * (mag_meas - b);
+}
+
+
+

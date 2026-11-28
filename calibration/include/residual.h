@@ -22,9 +22,9 @@ struct ResidualCostFunction
     T z_centered = z_ - b[2];
     
     //fix soft iron distortion
-    T h_cal_x = A_inv[0] * x_centered + A_inv[1] * y_centered + A_inv[2] * z_centered;
-    T h_cal_y = A_inv[3] * x_centered + A_inv[4] * y_centered + A_inv[5] * z_centered;
-    T h_cal_z = A_inv[6] * x_centered + A_inv[7] * y_centered + A_inv[8] * z_centered;
+    T h_cal_x = A_inv[0] * x_centered + A_inv[3] * y_centered + A_inv[6] * z_centered;
+    T h_cal_y = A_inv[1] * x_centered + A_inv[4] * y_centered + A_inv[7] * z_centered;
+    T h_cal_z = A_inv[2] * x_centered + A_inv[5] * y_centered + A_inv[8] * z_centered;
     
     //length of vector 
     T h_cal_norm = h_cal_x * h_cal_x + h_cal_y * h_cal_y + h_cal_z * h_cal_z;
