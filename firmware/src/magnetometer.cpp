@@ -27,27 +27,30 @@ void Magnetometer::init()
   writeRegister(0x09, 0x15);
 }
 
-void Magnetometer::updateCompass()
-{
-  Eigen::Vector3d raw_mag = read();
-  calibrateCompass(raw_mag);
-}
-
 double Magnetometer::getXMag() const
 {
-    return magetometer_values(0);
+    return raw_mag(0);
 }
 
 double Magnetometer::getYMag() const
 {
-    return magetometer_values(1);
+    return raw_mag(1);
 }
 
 double Magnetometer::getZMag() const
 {
-    return magetometer_values(2);
+    return raw_mag(2);
 }
 
+Eigen::Matrix3d Magnetometer::getA_inv() const 
+{
+  return A_inv;
+}
+
+Eigen::Vector3d Magnetometer::getb() const
+{
+  return b;
+}
 
 // ================================================================
 // Private Methods
@@ -61,7 +64,7 @@ void Magnetometer::writeRegister(uint8_t reg, uint8_t value)
     Wire.endTransmission();
 }
 
-Eigen::Vector3d Magnetometer::read()
+Eigen::Vector3d Magnetometer::readMag()
 {
     Wire.beginTransmission(ADDRESS);
     Wire.write(0x00);
@@ -69,7 +72,7 @@ Eigen::Vector3d Magnetometer::read()
     if (Wire.endTransmission() != 0)
         Serial.print("failed reading");
 
-    if (Wire.requestFrom(ADDRESS, (uint8_t)6) != 6)
+    if (Wire.requestFrom((uint8_t)ADDRESS, (uint8_t)6) != 6)
         Serial.print("failed reading");
 
     int16_t x_ = (int16_t)(Wire.read() | (Wire.read() << 8));
@@ -77,13 +80,9 @@ Eigen::Vector3d Magnetometer::read()
     int16_t z_ = (int16_t)(Wire.read() | (Wire.read() << 8));
 
     Eigen::Vector3d raw_mag = Eigen::Vector3d (x_, y_, z_);
-    
-    return raw_mag * LSB_TO_UT;
-}
+    raw_mag = raw_mag * LSB_TO_UT;
 
-void Magnetometer::calibrateCompass(Eigen::Vector3d raw_mag)
-{
-  magetometer_values = A * (raw_mag - b);  
+    return raw_mag;
 }
 
 // ================================================================
@@ -94,7 +93,7 @@ void Magnetometer::collectAndPrint()
   Serial.println("x,y,z");
   for (int i = 0; i < 2000; i++)
   {
-    Eigen::Vector3d raw_mag = read();
+    Eigen::Vector3d raw_mag = readMag();
     Serial.print(raw_mag(0));
     Serial.print(",");
     Serial.print(raw_mag(1));

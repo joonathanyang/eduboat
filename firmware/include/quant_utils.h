@@ -67,8 +67,6 @@ namespace quant
       const Eigen::Vector3d& ref_vec)
   {
     const Eigen::Matrix3d rot_mat = rotMat(q).transpose();
-    const Eigen::MatrixXd ref_vec;
-  
     return rot_mat * ref_vec;
   }
   
@@ -76,11 +74,11 @@ namespace quant
   inline Eigentype::Matrix3x12 dh_dq(
       const Eigen::Vector4d& q) 
   {
-    const double qw = q(0), qx = q(1), qy = q(2), qz = q(3)
-    const Eigentype::Matrix3x4 dh_dq1, dh_dq2, dh_dq3;
+    const double qw = q(0), qx = q(1), qy = q(2), qz = q(3);
+    Eigentype::Matrix3x4 dh_dq1, dh_dq2, dh_dq3;
     
     dh_dq1 <<  2*qw,  2*qx, -2*qy, -2*qz,
-               2*qz,  2*qy,  2*qx,  2*qz,
+               2*qz,  2*qy,  2*qx,  2*qw,
               -2*qy,  2*qz, -2*qw,  2*qx;
 
     dh_dq2 << -2*qz,  2*qy,  2*qx, -2*qw,
@@ -91,7 +89,9 @@ namespace quant
               -2*qx, -2*qw,  2*qz,  2*qy,
                2*qw, -2*qx, -2*qy,  2*qz;
 
-    return {dh_dq1, dh_dq2, dh_dq3};
+    Eigentype::Matrix3x12 J;
+    J << dh_dq1, dh_dq2, dh_dq3;
+    return J;
   }
 }
 

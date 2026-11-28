@@ -11,7 +11,7 @@ namespace attitude
   struct Config
   {
     //constant bias offset
-    const Eigen::Matrix3d bg0 = Eigen::Vector3d(0, 0, 0);
+    const Eigen::Vector3d bg0 = Eigen::Vector3d(0, 0, 0);
 
     //angle randowm walk (white noise). Take varinace of b0
     const Eigen::Matrix3d Q_gyro_d = Eigen::Vector3d(0, 0, 0).asDiagonal();
@@ -20,11 +20,11 @@ namespace attitude
     const Eigen::Matrix3d Q_bias_d = Eigen::Vector3d(0, 0, 0).asDiagonal();    
 
     //acc bias har random walk, men bidrar inte till drift
-    const Eigen::Vector3d Ra_d = Eigen::Vector3d(0, 0, 0).asDiagonal();
+    const Eigen::Matrix3d Ra_d = Eigen::Vector3d(0, 0, 0).asDiagonal();
     //konstant bias, initereras med kalibrering
     const Eigen::Vector3d ba0 = Eigen::Vector3d(0, 0, 0);
 
-    const Eigen::Vector3d Rm_d = Eigen::Vector3d(0, 0, 0).asDiagonal();
+    const Eigen::Matrix3d Rm_d = Eigen::Vector3d(0, 0, 0).asDiagonal();
     const Eigen::Vector3d g0 = Eigen::Vector3d(0, 0, -9.81);
 
     //uncertainty in initation
@@ -32,5 +32,4 @@ namespace attitude
     const double b0_error_var = 1e-3;
   };
 }
-
 #endif
