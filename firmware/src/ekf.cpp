@@ -2,6 +2,7 @@
 #include "../include/quant_utils.h"
 #include <ArduinoEigenDense.h>
 #include <cmath>
+#include "outlier.h"
 
 Ekf::Ekf(const attitude::Config& cfg): cfg(cfg) 
 {
@@ -80,6 +81,7 @@ void Ekf::measurmentUpdateAcc(
     const Eigen::Vector4d& q)
 {
   const Eigen::Vector3d yhat = quant::h_Omega(q, cfg.g0);
+  const Eigen::Vector3d y = acc_meas - cfg.ba0;
 
   //linearize by computing jacobians
   const Eigentype::Matrix3x12 jacobians = quant::dh_dq(q);
@@ -89,10 +91,13 @@ void Ekf::measurmentUpdateAcc(
   //bias uppdateras av kalman gain, predictas ej i timeupdate
   const Eigen::Matrix3d M = Eigen::Matrix3d::Identity();
   const Eigen::Matrix3d S = H * P * H.transpose() + M * cfg.Ra_d * M.transpose(); 
-  const Eigentype::Matrix7x3 K = P * H.transpose() * S.inverse();
 
-  //innovation should be gaussian
-  state =  state + K * ((acc_meas - cfg.ba0) - yhat);
+  //check outlier
+  bool reject_outlier = outlier_test::rejectOutlierAcc(acc_meas, y, yhat, S); 
+  if (reject_outlier) return; 
+
+  const Eigentype::Matrix7x3 K = P * H.transpose() * S.inverse();
+  state =  state + K * (y - yhat);
   P = (Eigentype::Matrix7d::Identity() - K * H) * P;
 
   state.head<4>() = state.head<4>().normalized();
@@ -139,3 +144,4 @@ void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas,
 //gyro borde scalfactor fixas se woodman
 
 //fixa innvovations gaintg för mag och acc
+//hardiron och soft iron motsvarar bias, crosscoupling scale factor
