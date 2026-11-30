@@ -7,8 +7,8 @@
 namespace outlier_test
 {
     inline bool innovationGating(
-        const Eigen:.Vector3d& y,
-        const Eigen:.Vector3d& yhat,
+        const Eigen::Vector3d& y,
+        const Eigen::Vector3d& yhat,
         const Eigen::Matrix3d& S)
     {
         const double mahobialis_dist = 
@@ -19,24 +19,23 @@ namespace outlier_test
     }
 
     inline bool rejectOutlierAcc(
-        const Eigen::Vector3d& acc_meas,
-        const Eigen:.Vector3d& y,
-        const Eigen:.Vector3d& yhat,
+        const Eigen::Vector3d& y,
+        const Eigen::Vector3d& yhat,
         const Eigen::Matrix3d& S)
     {
         //norm
-        if (abs(acc_meas.norm() - 9.81) > 2.0) innovationGating(y , yhat, S);
+        if (abs(y.norm() - 9.81) > 2.0) return true;
+        return innovationGating(y , yhat, S);
     } 
 
-
     inline bool rejectOutlierMag(
-        const Eigen::Vector3d& mag_meas,
         const Eigen::Vector3d& y,
-        const Eigen:.Vector3d& yhat,
+        const Eigen::Vector3d& yhat,
         const Eigen::Matrix3d& S)
     {
         //norm
-        if (abs(mag_meas.norm() - 1.0) > 0.5) innovationGating(y, yhat, S);
+        if (abs(y.norm() - 1.0) > 0.5) return true;
+        return innovationGating(y, yhat, S);
     } 
 }
 

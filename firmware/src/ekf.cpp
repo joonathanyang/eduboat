@@ -2,7 +2,7 @@
 #include "../include/quant_utils.h"
 #include <ArduinoEigenDense.h>
 #include <cmath>
-#include "outlier.h"
+#include "../include/outlier.h"
 
 Ekf::Ekf(const attitude::Config& cfg): cfg(cfg) 
 {
@@ -71,7 +71,7 @@ void Ekf::timeUpdate2(const Eigen::Vector3d& omega)
   //use disctrized fk-1 not continues qdot. bias is not predicted
   Eigen::Vector4d fk_1 = q + dt * 0.5 * quant::Somega(omega - bg) * q;
 
-  //normalize
+  //normalize, bias not predicted!
   state.head<4>() = fk_1.normalized();
 }
 
@@ -88,14 +88,15 @@ void Ekf::measurmentUpdateAcc(
   Eigentype::Matrix3x7 H = Eigentype::Matrix3x7::Zero();
   H.leftCols<4>() = cfg.g0(2) * jacobians.middleCols<4>(8);
 
-  //bias uppdateras av kalman gain, predictas ej i timeupdate
+  //innovation
   const Eigen::Matrix3d M = Eigen::Matrix3d::Identity();
   const Eigen::Matrix3d S = H * P * H.transpose() + M * cfg.Ra_d * M.transpose(); 
 
   //check outlier
-  bool reject_outlier = outlier_test::rejectOutlierAcc(acc_meas, y, yhat, S); 
+  bool reject_outlier = outlier_test::rejectOutlierAcc(y, yhat, S); 
   if (reject_outlier) return; 
 
+  //bias uppdateras av kalman gain
   const Eigentype::Matrix7x3 K = P * H.transpose() * S.inverse();
   state =  state + K * (y - yhat);
   P = (Eigentype::Matrix7d::Identity() - K * H) * P;
@@ -110,7 +111,7 @@ void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas,
 {
   //m0 measures relative ned has to be in worldframe
   const Eigen::Vector3d cm = 
-  magOBJ.getA_inv() * (mag_meas - magOBJ.getb()).normalized();
+  magOBJ.get_Ainv() * (mag_meas - magOBJ.getb());
   
   const Eigen::Matrix3d sensor2World = quant::rotMat(q);
   const Eigen::Vector3d h = sensor2World * cm;
@@ -120,6 +121,8 @@ void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas,
             h.z();
 
   const Eigen::Vector3d yhat = quant::h_Omega(q,ref_vec);
+  
+  //linearize
   const Eigentype::Matrix3x12 jacobians = quant::dh_dq(q);
   Eigentype::Matrix3x7 H = Eigentype::Matrix3x7::Zero();
   H.leftCols<4>() = ref_vec.x() * jacobians.leftCols<4>() + 
@@ -127,17 +130,17 @@ void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas,
 
   const Eigen::Matrix3d M = Eigen::Matrix3d::Identity();
   const Eigen::Matrix3d S = H * P * H.transpose() + M * cfg.Rm_d * M.transpose(); 
-  const Eigentype::Matrix7x3 K = P * H.transpose() * S.inverse();
+ 
+  //check outlier
+  bool reject_outlier = outlier_test::rejectOutlierMag(cm, yhat, S);
+  if (reject_outlier) return; 
 
-  //innovation should be gaussian
+  const Eigentype::Matrix7x3 K = P * H.transpose() * S.inverse();
   state =  state + K * (cm - yhat);
   P = (Eigentype::Matrix7d::Identity() - K * H) * P;
 
   state.head<4>() = state.head<4>().normalized();
- 
-  //norm of meas should be 1
 }
-
 
 //cross coupling fixa för acc, samt separaera acc noise och bias
 //borde studera innovationen se att den är gaussian

@@ -20,7 +20,7 @@ FULL SCALE (RNG)
 // Public Methods
 // ================================================================
 
-void Magnetometer::init()
+void Magnetometer::initSensor() 
 {
   Wire.begin();
   writeRegister(0x0B, 0x01);
@@ -42,7 +42,7 @@ double Magnetometer::getZMag() const
     return raw_mag(2);
 }
 
-Eigen::Matrix3d Magnetometer::getA_inv() const 
+Eigen::Matrix3d Magnetometer::get_Ainv() const 
 {
   return A_inv;
 }
@@ -64,7 +64,7 @@ void Magnetometer::writeRegister(uint8_t reg, uint8_t value)
     Wire.endTransmission();
 }
 
-Eigen::Vector3d Magnetometer::readMag()
+Eigen::Vector3d Magnetometer::readSensor() 
 {
     Wire.beginTransmission(ADDRESS);
     Wire.write(0x00);
@@ -93,7 +93,7 @@ void Magnetometer::collectAndPrint()
   Serial.println("x,y,z");
   for (int i = 0; i < 2000; i++)
   {
-    Eigen::Vector3d raw_mag = readMag();
+    Eigen::Vector3d raw_mag = readSensor();
     Serial.print(raw_mag(0));
     Serial.print(",");
     Serial.print(raw_mag(1));
