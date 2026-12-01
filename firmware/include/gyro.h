@@ -3,6 +3,14 @@
 
 #include "sensors.h"
 
+
+//forward declaration
+namespace attitude 
+{
+  class Config; 
+}
+
+
 class Gyro: public Sensors
 {
 private:
@@ -13,7 +21,7 @@ private:
 public:
     Eigen::Vector3d readSensor() override;
     void initSensor() override;
-    void initGyroCal();
-}
+    void initGyroCal(attitude::Config&);
+};
 
 #endif

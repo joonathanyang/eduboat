@@ -1,8 +1,8 @@
-#ifndef CALIBRATION_H
-#define CALIBRATION_H
+#ifndef CALIBRATIONMAG_H
+#define CALIBRATIONMAG_H
 #include <Eigen/Dense>
 
-class Calibration
+class CalibrationMag
 {
 private:
   Eigen::Matrix3d A_inv;

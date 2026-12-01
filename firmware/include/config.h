@@ -20,12 +20,16 @@ namespace attitude
     const Eigen::Matrix3d Q_bias_d = Eigen::Vector3d(0, 0, 0).asDiagonal();    
 
     //acc bias har random walk, men bidrar inte till drift ingen integration
-    Eigen::Matrix3d Ra_d = Eigen::Vector3d(0, 0, 0).asDiagonal();
+    const Eigen::Matrix3d Ra_d = Eigen::Vector3d(0, 0, 0).asDiagonal();
+ 
+    //cross-corr and scalefaktor 
+    const Eigen::Matrix3d T = Eigen::Matrix3d::Zero();
+
     //konstant bias, initereras med kalibrering
     const Eigen::Vector3d ba0 = Eigen::Vector3d(0, 0, 0);
 
     const Eigen::Matrix3d Rm_d = Eigen::Vector3d(0, 0, 0).asDiagonal();
-    const Eigen::Vector3d g0 = Eigen::Vector3d(0, 0, -9.81);
+    const Eigen::Vector3d g0 = Eigen::Vector3d(0, 0, -1);
 
     //uncertainty in initation
     const double quant_error_var = 0.1;

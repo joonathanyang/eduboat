@@ -24,7 +24,7 @@ namespace outlier_test
         const Eigen::Matrix3d& S)
     {
         //norm
-        if (abs(y.norm() - 9.81) > 2.0) return true;
+        if (abs(y.norm() - 1.0) > 0.15) return true;
         return innovationGating(y , yhat, S);
     } 
 

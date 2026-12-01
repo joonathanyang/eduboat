@@ -81,7 +81,7 @@ void Ekf::measurmentUpdateAcc(
     const Eigen::Vector4d& q)
 {
   const Eigen::Vector3d yhat = quant::h_Omega(q, cfg.g0);
-  const Eigen::Vector3d y = acc_meas - cfg.ba0;
+  const Eigen::Vector3d y = cfg.T * acc_meas - cfg.ba0;
 
   //linearize by computing jacobians
   const Eigentype::Matrix3x12 jacobians = quant::dh_dq(q);
@@ -146,5 +146,4 @@ void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas,
 //borde studera innovationen se att den är gaussian
 //gyro borde scalfactor fixas se woodman
 
-//fixa innvovations gaintg för mag och acc
 //hardiron och soft iron motsvarar bias, crosscoupling scale factor

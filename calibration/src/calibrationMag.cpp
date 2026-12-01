@@ -1,4 +1,4 @@
-#include "../include/calibration.h"
+#include "../include/calibrationMag.h"
 #include "../include/residual.h"
 #include <ceres/ceres.h>
 #include <Eigen/Dense>
@@ -7,7 +7,7 @@
 #include <sstream>
 #include <string>
 
-Eigen::Matrix<double,3, 2000>Calibration::readCsv2Matrix()
+Eigen::Matrix<double,3, 2000>CalibrationMag::readCsv2Matrix()
 {
   Eigen::Matrix<double,3 ,2000> data;
 
@@ -39,7 +39,7 @@ Eigen::Matrix<double,3, 2000>Calibration::readCsv2Matrix()
   return data;
 }
 
-void Calibration::ellipsoidFit(
+void CalibrationMag::ellipsoidFit(
     Eigen::Matrix<double,3, 2000> mag_data)
 {
   //inital guess soft iron
@@ -84,7 +84,7 @@ void Calibration::ellipsoidFit(
   b = b_ceres;
 }
 
-void Calibration::printParams()
+void CalibrationMag::printParams()
 {
   std::cout << "Ainv: " << A_inv << std::endl;
   std::cout << "b: " << b << std::endl;
