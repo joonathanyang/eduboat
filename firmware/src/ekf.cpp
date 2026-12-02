@@ -4,6 +4,8 @@
 #include <cmath>
 #include "../include/outlier.h"
 
+#define RAD_2_DEG 180 / M_PI  
+
 Ekf::Ekf(const attitude::Config& cfg): cfg(cfg) 
 {
   //quanterions are zero at start, initialize bias as the mean offset in gyro measurments, ie consant gyro noise 
@@ -160,7 +162,7 @@ Eigen::Vector3d Ekf::calculateOrientation()
   double yaw = std::atan2(2*(qw*qz + qx*qy), 1 - 2*(qy*qy + qz*qz));
 
   Eigen::Vector3d euler_orientation {roll, pitch, yaw};
-  return euler_orientation;
+  return euler_orientation * RAD_2_DEG;
 }
 
 //cross coupling fixa för acc, samt separaera acc noise och bias

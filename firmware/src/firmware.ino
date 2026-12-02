@@ -34,7 +34,7 @@ void setup()
 
 void loop()
 {
-    const Eigen::Vector3d gyro_meas = sensors[1]->readSensor();
+    const Eigen::Vector3d gyro_meas = sensors[0]->readSensor();
     const Eigen::Vector3d acc_meas = sensors[1]->readSensor();
 
     ekfOBJ->fusion(gyro_meas, acc_meas);
