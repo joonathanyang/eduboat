@@ -16,27 +16,29 @@ namespace attitude
 class Ekf
 {
 private:
+  void timeUpdate(const Eigen::Vector3d& omega);
+
+  //compare with simplifed time update
+  void timeUpdate2(const Eigen::Vector3d& omega);
   
+  void measurmentUpdateAcc(const Eigen::Vector3d&);  
+  
+  void measurmentUpdateMag(const Eigen::Vector3d&,
+                           const Magnetometer&);  
+
   Eigentype::Vector7d state;
   Eigentype::Matrix7d P;  
   const attitude::Config& cfg;
   static constexpr double dt = 0.004; //250hz refresh rate 
 
 public:
-
   Ekf(const attitude::Config&);
   
-  void timeUpdate(const Eigen::Vector3d& omega);
+  void fusion(const Eigen::Vector3d& omega,
+       const Eigen::Vector3d&);
 
-  //compare with simplifed time update
-  void timeUpdate2(const Eigen::Vector3d& omega);
+  Eigen::Vector3d calculateOrientation();   
   
-  void measurmentUpdateAcc(const Eigen::Vector3d&,
-                           const Eigen::Vector4d&);  
-  
-  void measurmentUpdateMag(const Eigen::Vector3d&,
-                           const Eigen::Vector4d&,
-                           const Magnetometer&);  
 };
 
 #endif

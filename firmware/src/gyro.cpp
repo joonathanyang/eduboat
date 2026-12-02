@@ -3,6 +3,8 @@
 
 #define IMU_ADDR 0x68 //Ic2 adress
 
+//private
+
 void Gyro::writeRegister(uint8_t reg, uint8_t value)
 {
     Wire.beginTransmission(IMU_ADDR); 
@@ -11,6 +13,7 @@ void Gyro::writeRegister(uint8_t reg, uint8_t value)
     Wire.endTransmission();
 }
 
+//public
 Eigen::Vector3d Gyro::readSensor()
 {
     Wire.beginTransmission(0x68); //Access gyro register
@@ -55,3 +58,20 @@ void Gyro::initGyroCal(attitude::Config& cfg)
     cfg.bg0 = rate_cal_vec; 
 }
 
+void Gyro::printCov(const attitude::Config& cfg)
+{
+    const int N = 2000;
+
+    Eigen::Vector3d var = Eigen::Vector3d::Zero();
+    for (int i = 0; i < N; i++) 
+    {
+        Eigen::Vector3d d = readSensor() - cfg.bg0;
+        var += d.cwiseProduct(d); 
+    }
+    var /= N;
+
+    Serial.println("Q_grr (varians):");
+    Serial.print(var(0), 8); Serial.print(", ");
+    Serial.print(var(1), 8); Serial.print(", ");
+    Serial.println(var(2), 8);
+}

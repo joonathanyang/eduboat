@@ -10,7 +10,6 @@ namespace attitude
   class Config; 
 }
 
-
 class Gyro: public Sensors
 {
 private:
@@ -21,7 +20,9 @@ private:
 public:
     Eigen::Vector3d readSensor() override;
     void initSensor() override;
-    void initGyroCal(attitude::Config&);
+
+    void initGyroCal(attitude::Config&) override;
+    void printCov(const attitude::Config&) override;
 };
 
 #endif

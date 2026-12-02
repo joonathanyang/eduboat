@@ -76,12 +76,12 @@ void Ekf::timeUpdate2(const Eigen::Vector3d& omega)
 }
 
 //inovation gating with chi test and mah, normtest. 250 hz
-void Ekf::measurmentUpdateAcc(
-    const Eigen::Vector3d& acc_meas,
-    const Eigen::Vector4d& q)
+void Ekf::measurmentUpdateAcc(const Eigen::Vector3d& acc_meas)
 {
+
+  const Eigen::Vector4d q = state.head<4>(); 
   const Eigen::Vector3d yhat = quant::h_Omega(q, cfg.g0);
-  const Eigen::Vector3d y = cfg.T * acc_meas - cfg.ba0;
+  const Eigen::Vector3d y = cfg.T * (acc_meas - cfg.ba0);
 
   //linearize by computing jacobians
   const Eigentype::Matrix3x12 jacobians = quant::dh_dq(q);
@@ -106,9 +106,10 @@ void Ekf::measurmentUpdateAcc(
 
 //only compensates for yaw. 50hz 
 void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas,
-                              const Eigen::Vector4d& q,
                               const Magnetometer& magOBJ)
 {
+  const Eigen::Vector4d q = state.head<4>(); 
+  
   //m0 measures relative ned has to be in worldframe
   const Eigen::Vector3d cm = 
   magOBJ.get_Ainv() * (mag_meas - magOBJ.getb());
@@ -142,8 +143,29 @@ void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas,
   state.head<4>() = state.head<4>().normalized();
 }
 
+//add mag after
+void Ekf::fusion(const Eigen::Vector3d& omega,
+                 const Eigen::Vector3d& acc_meas)
+{
+  timeUpdate2(omega);
+  measurmentUpdateAcc(acc_meas);
+}
+
+Eigen::Vector3d Ekf::calculateOrientation()
+{
+  const Eigen::Vector4d q = state.head<4>();
+  const double qw = q(0), qx = q(1), qy = q(2), qz = q(3);
+  
+  double roll = std::atan2(2*(qw*qx + qy*qz), 1 - 2*(qx*qx + qy*qy));
+  double pitch =  std::asin (2*(qw*qy - qz*qx));
+  double yaw = std::atan2(2*(qw*qz + qx*qy), 1 - 2*(qy*qy + qz*qz));
+
+  Eigen::Vector3d euler_orientation {roll, pitch, yaw};
+  return euler_orientation;
+}
+
 //cross coupling fixa för acc, samt separaera acc noise och bias
 //borde studera innovationen se att den är gaussian
-//gyro borde scalfactor fixas se woodman
+//gyro borde scalfactor och corss coup fixas se woodman
 
 //hardiron och soft iron motsvarar bias, crosscoupling scale factor
