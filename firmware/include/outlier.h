@@ -19,12 +19,13 @@ namespace outlier_test
     }
 
     inline bool rejectOutlierAcc(
+        const Eigen::Vector3d& y_raw,
         const Eigen::Vector3d& y,
         const Eigen::Vector3d& yhat,
         const Eigen::Matrix3d& S)
     {
         //norm
-        if (abs(y.norm() - 1.0) > 0.15) return true;
+        if (abs(y_raw.norm() - 1.0) > 0.15) return true;
         return innovationGating(y , yhat, S);
     } 
 

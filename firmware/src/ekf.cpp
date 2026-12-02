@@ -82,19 +82,24 @@ void Ekf::measurmentUpdateAcc(const Eigen::Vector3d& acc_meas)
 {
   const Eigen::Vector4d q = state.head<4>(); 
   const Eigen::Vector3d yhat = quant::h_Omega(q, cfg.g0);
-  const Eigen::Vector3d y = cfg.T * (acc_meas - cfg.ba0);
-
+  const Eigen::Vector3d y_raw = cfg.T * (acc_meas - cfg.ba0);
+  const Eigen::Vector3d y = y_raw.normalized();
+  
   //linearize by computing jacobians
   const Eigentype::Matrix3x12 jacobians = quant::dh_dq(q);
   Eigentype::Matrix3x7 H = Eigentype::Matrix3x7::Zero();
   H.leftCols<4>() = cfg.g0(2) * jacobians.middleCols<4>(8);
+
+  //projkection, calude tips
+  const Eigen::Matrix4d Pq = Eigen::Matrix4d::Identity() - q * q.transpose();
+  H.leftCols<4>() = H.leftCols<4>() * Pq;      
 
   //innovation
   const Eigen::Matrix3d M = Eigen::Matrix3d::Identity();
   const Eigen::Matrix3d S = H * P * H.transpose() + M * cfg.Ra_d * M.transpose(); 
 
   //check outlier
-  bool reject_outlier = outlier_test::rejectOutlierAcc(y, yhat, S); 
+  bool reject_outlier = outlier_test::rejectOutlierAcc(y_raw, y, yhat, S); 
   if (reject_outlier) return; 
 
   //bias uppdateras av kalman gain
