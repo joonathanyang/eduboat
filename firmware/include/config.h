@@ -15,13 +15,13 @@ namespace attitude
 
     //angle randowm walk (white noise). scalar tweak in real system
     const Eigen::Matrix3d Q_gyro_d = 
-    Eigen::Vector3d(0.00215139, 0.00237424, 0.00810711).asDiagonal();
+    Eigen::Vector3d(6.55e-7, 7.23e-7, 2.47e-6).asDiagonal();
 
     //rate random walk, conti allen-varins from datasheet
     const Eigen::Matrix3d Q_bias_d = 
     Eigen::Vector3d(1e-9, 1e-9, 1e-9).asDiagonal();    
 
-    //acc bias har random walk, scala för vibrationer
+    //acc bias har random walk, scale it if needed
     const Eigen::Matrix3d Ra_d = 
     Eigen::Vector3d(0.00001642, 0.00000878, 0.00000472).asDiagonal();
  
@@ -35,7 +35,7 @@ namespace attitude
 
     const Eigen::Matrix3d Rm_d = Eigen::Vector3d(0, 0, 0).asDiagonal();
     
-    const Eigen::Vector3d g0 = Eigen::Vector3d(0, 0, -1);
+    const Eigen::Vector3d g0 = Eigen::Vector3d(0, 0, 1);
 
     //uncertainty in initation
     const double quant_error_var = 0.1;

@@ -2,7 +2,7 @@
 #include "../include/config.h"
 
 #define IMU_ADDR 0x68 //Ic2 adress
-
+#define DEG_2_RAD M_PI / 180.0
 //private
 
 void Gyro::writeRegister(uint8_t reg, uint8_t value)
@@ -24,9 +24,9 @@ Eigen::Vector3d Gyro::readSensor()
     int16_t GyroY=Wire.read()<<8 | Wire.read();
     int16_t GyroZ=Wire.read()<<8 | Wire.read();
 
-    raw_gyro.x() = GyroX / 65.5f;
-    raw_gyro.y() = GyroY / 65.5f;
-    raw_gyro.z() = GyroZ / 65.5f;
+    raw_gyro.x() = (GyroX / 65.5f) * DEG_2_RAD;
+    raw_gyro.y() = (GyroY / 65.5f) * DEG_2_RAD;
+    raw_gyro.z() = (GyroZ / 65.5f) * DEG_2_RAD;
     
     return raw_gyro;
 }

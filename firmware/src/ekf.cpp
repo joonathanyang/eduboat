@@ -78,7 +78,6 @@ void Ekf::timeUpdate2(const Eigen::Vector3d& omega)
 //inovation gating with chi test and mah, normtest. 250 hz
 void Ekf::measurmentUpdateAcc(const Eigen::Vector3d& acc_meas)
 {
-
   const Eigen::Vector4d q = state.head<4>(); 
   const Eigen::Vector3d yhat = quant::h_Omega(q, cfg.g0);
   const Eigen::Vector3d y = cfg.T * (acc_meas - cfg.ba0);

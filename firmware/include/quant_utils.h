@@ -18,7 +18,7 @@ namespace quant
     const double omega_x = omega(0), omega_y = omega(1), omega_z = omega(2);
     
     s_mat << 0.0,  -omega_x,  -omega_y,  -omega_z,
-             omega_z,   0.0,   omega_z,  -omega_y,
+             omega_x,   0.0,   omega_z,  -omega_y,
              omega_y,  -omega_z,   0.0,   omega_x,
              omega_z,   omega_y,  -omega_x,   0.0;
 
@@ -70,23 +70,23 @@ namespace quant
     return rot_mat * ref_vec;
   }
   
-  //partial derivites
+  //partial derivites of R'v
   inline Eigentype::Matrix3x12 dh_dq(
       const Eigen::Vector4d& q) 
   {
     const double qw = q(0), qx = q(1), qy = q(2), qz = q(3);
     Eigentype::Matrix3x4 dh_dq1, dh_dq2, dh_dq3;
-    
+
     dh_dq1 <<  2*qw,  2*qx, -2*qy, -2*qz,
-               2*qz,  2*qy,  2*qx,  2*qw,
-              -2*qy,  2*qz, -2*qw,  2*qx;
+              -2*qz,  2*qy,  2*qx, -2*qw,
+               2*qy,  2*qz,  2*qw,  2*qx;
 
-    dh_dq2 << -2*qz,  2*qy,  2*qx, -2*qw,
+    dh_dq2 <<  2*qz,  2*qy,  2*qx,  2*qw,
                2*qw, -2*qx,  2*qy, -2*qz,
-               2*qx,  2*qw,  2*qz,  2*qy;
+              -2*qx, -2*qw,  2*qz,  2*qy;
 
-    dh_dq3 <<  2*qy,  2*qz,  2*qw,  2*qx,
-              -2*qx, -2*qw,  2*qz,  2*qy,
+    dh_dq3 << -2*qy,  2*qz, -2*qw,  2*qx,
+               2*qx,  2*qw,  2*qz,  2*qy,
                2*qw, -2*qx, -2*qy,  2*qz;
 
     Eigentype::Matrix3x12 J;
