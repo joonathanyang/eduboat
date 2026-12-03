@@ -4,6 +4,7 @@
 #include <ArduinoEigenDense.h>
 #include <cmath>
 
+//innovation gating funkar inte bra, normtest räcker
 namespace outlier_test
 {
     inline bool innovationGating(
@@ -39,7 +40,9 @@ namespace outlier_test
     {
         //norm
         if (abs(y.norm() - 1.0) > 0.5) return true;
-        return innovationGating(y, yhat, S);
+        
+        return false; //slå av tillfälligt
+        //return innovationGating(y, yhat, S);
     } 
 }
 

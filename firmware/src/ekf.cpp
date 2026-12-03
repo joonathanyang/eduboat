@@ -113,11 +113,18 @@ void Ekf::measurmentUpdateAcc(const Eigen::Vector3d& acc_meas)
 //only compensates for yaw. 50hz 
 void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas)
 {
+
+  //breadboard kan inte montera så att mag och gyro axklar är samma
+  const Eigen::Matrix3d R_mag2imu = (Eigen::Matrix3d() <<
+     0,  1,  0,
+    -1,  0,  0,
+     0,  0,  1).finished();
+
   const Eigen::Vector4d q = state.head<4>(); 
   
   //m0 measures relative ned has to be in worldframe
-  const Eigen::Vector3d cm = 
-  cfg.A_inv * (mag_meas - cfg.b_soft);
+  const Eigen::Vector3d cm = R_mag2imu *  
+  (cfg.A_inv * (mag_meas - cfg.b_soft));
   
   const Eigen::Matrix3d sensor2World = quant::rotMat(q);
   const Eigen::Vector3d h = sensor2World * cm;
@@ -150,10 +157,12 @@ void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas)
 
 //add mag after
 void Ekf::fusion(const Eigen::Vector3d& omega,
-                 const Eigen::Vector3d& acc_meas)
+                 const Eigen::Vector3d& acc_meas,
+                 const Eigen::Vector3d& mag_meas)
 {
   timeUpdate2(omega);
   measurmentUpdateAcc(acc_meas);
+  measurmentUpdateMag(mag_meas);
 }
 
 //to illustrat the orientation, dont use euler causes gimballock

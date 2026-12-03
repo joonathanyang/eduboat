@@ -63,7 +63,7 @@ Eigen::Vector3d Magnetometer::readSensor()
     return raw_mag;
 }
 
-//only cov for ekf is needed, mean is not cal offset
+//only cov for ekf is needed, mean is not an cal offset
 void Magnetometer::printCov(const attitude::Config& cfg)
 {
     const int N = 2000;

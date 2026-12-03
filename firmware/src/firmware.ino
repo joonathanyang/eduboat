@@ -32,33 +32,27 @@ void setup()
     delay(500);
 
     sensors[0]->initGyroCal(cfg);
-    ekfOBJ = new Ekf(cfg); 
+    ekfOBJ = new Ekf(cfg);
     loop_timer = micros();
 }
 
 void loop()
 {
-    //tabort
-    Eigen::Vector3d mag = sensors[2]->readSensor();
+    const Eigen::Vector3d gyro_meas = sensors[0]->readSensor();
+    const Eigen::Vector3d acc_meas = sensors[1]->readSensor();
+    const Eigen::Vector3d mag_meas = sensors[2]->readSensor();
 
-    Serial.print(mag.x(), 4); Serial.print(',');
-    Serial.print(mag.y(), 4); Serial.print(',');
-    Serial.println(mag.z(), 4); 
-   
-    // const Eigen::Vector3d gyro_meas = sensors[0]->readSensor();
-    // const Eigen::Vector3d acc_meas = sensors[1]->readSensor();
+    ekfOBJ->fusion(gyro_meas, acc_meas, mag_meas);
+    Eigen::Vector3d euler_angles = ekfOBJ->calculateOrientation();
 
-    // ekfOBJ->fusion(gyro_meas, acc_meas);
-    // Eigen::Vector3d euler_angles = ekfOBJ->calculateOrientation();
-
-    // Serial.print("roll, pitch, yaw: ");
-    // Serial.print(euler_angles.x(), 4); Serial.print(", ");
-    // Serial.print(euler_angles.y(), 4); Serial.print(", ");
-    // Serial.println(euler_angles.z(), 4);
+    Serial.print("roll, pitch, yaw: ");
+    Serial.print(euler_angles.x(), 4); Serial.print(", ");
+    Serial.print(euler_angles.y(), 4); Serial.print(", ");
+    Serial.println(euler_angles.z(), 4);
     
     while(micros() - loop_timer < 4000);
     loop_timer = micros();
 }
 
-//calibrationacc borde vara i acc classen men komentar
-//borde öka R_a med skalär
+//ta bort R_mag2imu för riktiga sysm som är rätt monterat
+// fixa en wrap till yaw så att den kan vara global vinkel

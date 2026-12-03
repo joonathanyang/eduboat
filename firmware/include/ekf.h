@@ -31,11 +31,12 @@ private:
 public:
   Ekf(const attitude::Config&);
   
-  void fusion(const Eigen::Vector3d& omega,
+  void fusion(
+       const Eigen::Vector3d&,
+       const Eigen::Vector3d&,
        const Eigen::Vector3d&);
 
   Eigen::Vector3d calculateOrientation();   
-  
 };
 
 #endif
