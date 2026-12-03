@@ -8,7 +8,8 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/home/jonat/workshop_boat/calibration/src/calibration.cpp" "CMakeFiles/main.dir/src/calibration.cpp.o" "gcc" "CMakeFiles/main.dir/src/calibration.cpp.o.d"
+  "/home/jonat/workshop_boat/calibration/src/calibrationMag.cpp" "CMakeFiles/main.dir/src/calibrationMag.cpp.o" "gcc" "CMakeFiles/main.dir/src/calibrationMag.cpp.o.d"
+  "/home/jonat/workshop_boat/calibration/src/main.cpp" "CMakeFiles/main.dir/src/main.cpp.o" "gcc" "CMakeFiles/main.dir/src/main.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

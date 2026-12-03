@@ -4,6 +4,12 @@
 #include <ArduinoEigenDense.h>
 #include <Wire.h>
 #include "sensors.h"
+#include "config.h"
+
+namespace attitude 
+{
+  class Config; 
+}
 
 class Magnetometer: public Sensors
 {
@@ -17,15 +23,7 @@ private:
 public:
     Eigen::Vector3d readSensor() override;
     void initSensor() override;
-
-    Eigen::Matrix3d get_Ainv() const;
-    Eigen::Vector3d getb() const;
-    
-    // for debugg
-    void collectAndPrint();
-    double getXMag() const;
-    double getYMag() const;
-    double getZMag() const;
+    void printCov(const attitude::Config&) override;
 };
 
 #endif

@@ -7,9 +7,10 @@
 #include <sstream>
 #include <string>
 
-Eigen::Matrix<double,3, 2000>CalibrationMag::readCsv2Matrix()
+Eigen::Matrix<double,3, Eigen::Dynamic>CalibrationMag::readCsv2Matrix()
 {
-  Eigen::Matrix<double,3 ,2000> data;
+  //set large value and allows dynamic to find size
+  Eigen::Matrix<double,3 , Eigen::Dynamic> data(3, 20000);
 
   std::ifstream file("../data/magData.csv");
   if (!file.is_open())
@@ -24,7 +25,7 @@ Eigen::Matrix<double,3, 2000>CalibrationMag::readCsv2Matrix()
   //ignore header ("x,y,z")
   std::getline(file, line);
 
-  while (std::getline(file, line) && col < 2000)
+  while (std::getline(file, line) && col < 20000)
   {
     std::stringstream ss(line);
     std::string value;
@@ -40,7 +41,7 @@ Eigen::Matrix<double,3, 2000>CalibrationMag::readCsv2Matrix()
 }
 
 void CalibrationMag::ellipsoidFit(
-    Eigen::Matrix<double,3, 2000> mag_data)
+    Eigen::Matrix<double,3, Eigen::Dynamic> mag_data)
 {
   //inital guess soft iron
   Eigen::Matrix3d A_inv_ceres = Eigen::Matrix3d::Identity();

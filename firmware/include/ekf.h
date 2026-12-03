@@ -4,10 +4,8 @@
 #include <ArduinoEigenDense.h>
 #include "eigen_typs.h" 
 #include "config.h"
-#include "../include/magnetometer.h"
 
 //forward declaration
-class Magnetometer;
 namespace attitude 
 {
   class Config; 
@@ -23,8 +21,7 @@ private:
   
   void measurmentUpdateAcc(const Eigen::Vector3d&);  
   
-  void measurmentUpdateMag(const Eigen::Vector3d&,
-                           const Magnetometer&);  
+  void measurmentUpdateMag(const Eigen::Vector3d&);  
 
   Eigentype::Vector7d state;
   Eigentype::Matrix7d P;  

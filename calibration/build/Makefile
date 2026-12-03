@@ -129,29 +129,53 @@ main/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/build
 .PHONY : main/fast
 
-src/calibration.o: src/calibration.cpp.o
-.PHONY : src/calibration.o
+src/calibrationMag.o: src/calibrationMag.cpp.o
+.PHONY : src/calibrationMag.o
 
 # target to build an object file
-src/calibration.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/calibration.cpp.o
-.PHONY : src/calibration.cpp.o
+src/calibrationMag.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/calibrationMag.cpp.o
+.PHONY : src/calibrationMag.cpp.o
 
-src/calibration.i: src/calibration.cpp.i
-.PHONY : src/calibration.i
+src/calibrationMag.i: src/calibrationMag.cpp.i
+.PHONY : src/calibrationMag.i
 
 # target to preprocess a source file
-src/calibration.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/calibration.cpp.i
-.PHONY : src/calibration.cpp.i
+src/calibrationMag.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/calibrationMag.cpp.i
+.PHONY : src/calibrationMag.cpp.i
 
-src/calibration.s: src/calibration.cpp.s
-.PHONY : src/calibration.s
+src/calibrationMag.s: src/calibrationMag.cpp.s
+.PHONY : src/calibrationMag.s
 
 # target to generate assembly for a file
-src/calibration.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/calibration.cpp.s
-.PHONY : src/calibration.cpp.s
+src/calibrationMag.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/calibrationMag.cpp.s
+.PHONY : src/calibrationMag.cpp.s
+
+src/main.o: src/main.cpp.o
+.PHONY : src/main.o
+
+# target to build an object file
+src/main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/main.cpp.o
+.PHONY : src/main.cpp.o
+
+src/main.i: src/main.cpp.i
+.PHONY : src/main.i
+
+# target to preprocess a source file
+src/main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/main.cpp.i
+.PHONY : src/main.cpp.i
+
+src/main.s: src/main.cpp.s
+.PHONY : src/main.s
+
+# target to generate assembly for a file
+src/main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/main.cpp.s
+.PHONY : src/main.cpp.s
 
 # Help Target
 help:
@@ -162,9 +186,12 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... main"
-	@echo "... src/calibration.o"
-	@echo "... src/calibration.i"
-	@echo "... src/calibration.s"
+	@echo "... src/calibrationMag.o"
+	@echo "... src/calibrationMag.i"
+	@echo "... src/calibrationMag.s"
+	@echo "... src/main.o"
+	@echo "... src/main.i"
+	@echo "... src/main.s"
 .PHONY : help
 
 

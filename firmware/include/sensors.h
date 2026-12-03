@@ -20,8 +20,9 @@ public:
     virtual Eigen::Vector3d readSensor() = 0;
     virtual void initSensor() = 0;
 
+    virtual void printCov(const attitude::Config&) = 0;
+
     //non pure-virutal
-    virtual void printCov(const attitude::Config&){};
     virtual void initGyroCal(attitude::Config&){};
 };
 

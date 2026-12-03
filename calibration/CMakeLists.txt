@@ -1,5 +1,13 @@
-_datamake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.10)
 project(calibration)
+
+#For debugging
+option(ENABLE_SANITIZERS "Bygg med AddressSanitizer och UBSan" OFF)
+
+if(ENABLE_SANITIZERS)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
 
 #flags and clangd
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -14,7 +22,8 @@ find_package(Ceres REQUIRED)
 
 #exacutable needs acess to
 set(SOURCES
-    src/calibration.cpp)
+    src/calibrationMag.cpp
+    src/main.cpp)
 
 #add exacutable
 add_executable(main ${SOURCES})

@@ -69,34 +69,50 @@ include CMakeFiles/main.dir/progress.make
 # Include the compile flags for this target's objects.
 include CMakeFiles/main.dir/flags.make
 
-CMakeFiles/main.dir/src/calibration.cpp.o: CMakeFiles/main.dir/flags.make
-CMakeFiles/main.dir/src/calibration.cpp.o: /home/jonat/workshop_boat/calibration/src/calibration.cpp
-CMakeFiles/main.dir/src/calibration.cpp.o: CMakeFiles/main.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/jonat/workshop_boat/calibration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/main.dir/src/calibration.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/main.dir/src/calibration.cpp.o -MF CMakeFiles/main.dir/src/calibration.cpp.o.d -o CMakeFiles/main.dir/src/calibration.cpp.o -c /home/jonat/workshop_boat/calibration/src/calibration.cpp
+CMakeFiles/main.dir/src/calibrationMag.cpp.o: CMakeFiles/main.dir/flags.make
+CMakeFiles/main.dir/src/calibrationMag.cpp.o: /home/jonat/workshop_boat/calibration/src/calibrationMag.cpp
+CMakeFiles/main.dir/src/calibrationMag.cpp.o: CMakeFiles/main.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/jonat/workshop_boat/calibration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/main.dir/src/calibrationMag.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/main.dir/src/calibrationMag.cpp.o -MF CMakeFiles/main.dir/src/calibrationMag.cpp.o.d -o CMakeFiles/main.dir/src/calibrationMag.cpp.o -c /home/jonat/workshop_boat/calibration/src/calibrationMag.cpp
 
-CMakeFiles/main.dir/src/calibration.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/main.dir/src/calibration.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/jonat/workshop_boat/calibration/src/calibration.cpp > CMakeFiles/main.dir/src/calibration.cpp.i
+CMakeFiles/main.dir/src/calibrationMag.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/main.dir/src/calibrationMag.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/jonat/workshop_boat/calibration/src/calibrationMag.cpp > CMakeFiles/main.dir/src/calibrationMag.cpp.i
 
-CMakeFiles/main.dir/src/calibration.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/main.dir/src/calibration.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/jonat/workshop_boat/calibration/src/calibration.cpp -o CMakeFiles/main.dir/src/calibration.cpp.s
+CMakeFiles/main.dir/src/calibrationMag.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/main.dir/src/calibrationMag.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/jonat/workshop_boat/calibration/src/calibrationMag.cpp -o CMakeFiles/main.dir/src/calibrationMag.cpp.s
+
+CMakeFiles/main.dir/src/main.cpp.o: CMakeFiles/main.dir/flags.make
+CMakeFiles/main.dir/src/main.cpp.o: /home/jonat/workshop_boat/calibration/src/main.cpp
+CMakeFiles/main.dir/src/main.cpp.o: CMakeFiles/main.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/jonat/workshop_boat/calibration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/main.dir/src/main.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/main.dir/src/main.cpp.o -MF CMakeFiles/main.dir/src/main.cpp.o.d -o CMakeFiles/main.dir/src/main.cpp.o -c /home/jonat/workshop_boat/calibration/src/main.cpp
+
+CMakeFiles/main.dir/src/main.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/main.dir/src/main.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/jonat/workshop_boat/calibration/src/main.cpp > CMakeFiles/main.dir/src/main.cpp.i
+
+CMakeFiles/main.dir/src/main.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/main.dir/src/main.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/jonat/workshop_boat/calibration/src/main.cpp -o CMakeFiles/main.dir/src/main.cpp.s
 
 # Object files for target main
 main_OBJECTS = \
-"CMakeFiles/main.dir/src/calibration.cpp.o"
+"CMakeFiles/main.dir/src/calibrationMag.cpp.o" \
+"CMakeFiles/main.dir/src/main.cpp.o"
 
 # External object files for target main
 main_EXTERNAL_OBJECTS =
 
-main: CMakeFiles/main.dir/src/calibration.cpp.o
+main: CMakeFiles/main.dir/src/calibrationMag.cpp.o
+main: CMakeFiles/main.dir/src/main.cpp.o
 main: CMakeFiles/main.dir/build.make
 main: /usr/lib/x86_64-linux-gnu/libceres.so.2.2.0
 main: /usr/lib/x86_64-linux-gnu/libglog.so.0.6.0
 main: /usr/lib/x86_64-linux-gnu/libgflags.so.2.2.2
 main: CMakeFiles/main.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/jonat/workshop_boat/calibration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable main"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/jonat/workshop_boat/calibration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable main"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/main.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

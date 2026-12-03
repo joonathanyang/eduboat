@@ -4,7 +4,7 @@
 #include <cmath>
 #include "../include/outlier.h"
 
-#define RAD_2_DEG 180 / M_PI  
+#define RAD_2_DEG (180 / M_PI)
 
 Ekf::Ekf(const attitude::Config& cfg): cfg(cfg) 
 {
@@ -111,14 +111,13 @@ void Ekf::measurmentUpdateAcc(const Eigen::Vector3d& acc_meas)
 }
 
 //only compensates for yaw. 50hz 
-void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas,
-                              const Magnetometer& magOBJ)
+void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas)
 {
   const Eigen::Vector4d q = state.head<4>(); 
   
   //m0 measures relative ned has to be in worldframe
   const Eigen::Vector3d cm = 
-  magOBJ.get_Ainv() * (mag_meas - magOBJ.getb());
+  cfg.A_inv * (mag_meas - cfg.b_soft);
   
   const Eigen::Matrix3d sensor2World = quant::rotMat(q);
   const Eigen::Vector3d h = sensor2World * cm;
@@ -157,21 +156,32 @@ void Ekf::fusion(const Eigen::Vector3d& omega,
   measurmentUpdateAcc(acc_meas);
 }
 
+//to illustrat the orientation, dont use euler causes gimballock
 Eigen::Vector3d Ekf::calculateOrientation()
 {
   const Eigen::Vector4d q = state.head<4>();
   const double qw = q(0), qx = q(1), qy = q(2), qz = q(3);
-  
-  double roll = std::atan2(2*(qw*qx + qy*qz), 1 - 2*(qx*qx + qy*qy));
-  double pitch =  std::asin (2*(qw*qy - qz*qx));
+  const Eigen::Vector3d g = quant::h_Omega(state.head<4>(), Eigen::Vector3d(0, 0, 1));
+
+  double roll  =  std::asin(std::clamp(g.y(), -1.0, 1.0));
+  double pitch = -std::asin(std::clamp(g.x(), -1.0, 1.0)); 
   double yaw = std::atan2(2*(qw*qz + qx*qy), 1 - 2*(qy*qy + qz*qz));
 
   Eigen::Vector3d euler_orientation {roll, pitch, yaw};
   return euler_orientation * RAD_2_DEG;
 }
 
-//cross coupling fixa för acc, samt separaera acc noise och bias
+
+
+//cross-scale factor för acc done
+//corss-scale for mag done (iron calibration)
+
+//att göra:
+//separeta accelerometer bias
+//corss-scale för gyro
 //borde studera innovationen se att den är gaussian
 //gyro borde scalfactor och corss coup fixas se woodman
 
-//hardiron och soft iron motsvarar bias, crosscoupling scale factor
+//ta reda på porjketionen i acc
+
+//fixa yaw drift

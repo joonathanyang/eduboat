@@ -6,5 +6,5 @@ CXX_DEFINES = -DGFLAGS_IS_A_DLL=0 -DGLOG_CUSTOM_PREFIX_SUPPORT
 
 CXX_INCLUDES = -I/home/jonat/workshop_boat/calibration/include -isystem /usr/include/eigen3
 
-CXX_FLAGS = -Wall -Wextra -Wpedantic
+CXX_FLAGS = -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Wpedantic
 

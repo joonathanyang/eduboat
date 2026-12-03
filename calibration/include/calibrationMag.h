@@ -10,10 +10,10 @@ private:
   
 public:
   //reads cvs data into matrix and returns 
-  Eigen::Matrix<double,3, 2000> readCsv2Matrix();
+  Eigen::Matrix<double,3, Eigen::Dynamic> readCsv2Matrix();
  
   //estimated calibrations parameters and saves them
-  void ellipsoidFit(Eigen::Matrix<double,3, 2000> mag_data);
+  void ellipsoidFit(Eigen::Matrix<double,3, Eigen::Dynamic> mag_data);
 
   //prints Ainv and b, hard code into firmware
   void printParams();
