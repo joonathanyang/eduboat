@@ -38,7 +38,6 @@ namespace quant
     return s_dash;
   }
 
-  // Quanterion rotation av joan sol
   inline Eigen::Matrix3d rotMat(const Eigen::Vector4d& q)
   {
 
@@ -61,7 +60,7 @@ namespace quant
     return rot_mat;
   }
 
-  //used for measuremnet update
+  //gives refvec from world to sensor. refvec needs to be in world frame
   inline Eigen::Vector3d h_Omega(
       const Eigen::Vector4d& q,
       const Eigen::Vector3d& ref_vec)
@@ -93,6 +92,17 @@ namespace quant
     J << dh_dq1, dh_dq2, dh_dq3;
     return J;
   }
+
+  inline Eigen::Matrix3d sensor2World(const Eigen::Vector4d& q)
+  {
+    return rotMat(q);
+  }
+  
+  inline Eigen::Matrix3d world2Sensor(const Eigen::Vector4d& q)
+  {
+    return rotMat(q).transpose();
+  }
+
 }
 
 #endif

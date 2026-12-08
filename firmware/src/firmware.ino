@@ -17,8 +17,6 @@ Ekf* ekfOBJ = nullptr;
 
 Sensors* sensors[] = {&gyroOBJ, &accOBJ, &magOBJ};
 
-
-
 unsigned long loop_timer;        
 void setup()
 {
@@ -34,18 +32,28 @@ void setup()
     sensors[0]->initGyroCal(cfg);
     ekfOBJ = new Ekf(cfg);
     loop_timer = micros();
+    Serial.println("x,y,z");
 }
 
 void loop()
 {
     const Eigen::Vector3d gyro_meas = sensors[0]->readSensor();
     const Eigen::Vector3d acc_meas = sensors[1]->readSensor();
-    const Eigen::Vector3d mag_meas = sensors[2]->readSensor();
 
-    ekfOBJ->fusion(gyro_meas, acc_meas, mag_meas);
+    //50hz update for mag
+    static uint8_t mag_count = 0;
+    static Eigen::Vector3d mag_meas = Eigen::Vector3d::Zero();
+    bool new_mag = false;
+    if (++mag_count >= 5) {
+        mag_count = 0;
+        mag_meas = sensors[2]->readSensor();
+        new_mag = true;
+    }
+
+    ekfOBJ->fusion(gyro_meas, acc_meas, mag_meas, new_mag);
     Eigen::Vector3d euler_angles = ekfOBJ->calculateOrientation();
 
-    Serial.print("roll, pitch, yaw: ");
+    Serial.print("rroll, pitch, yaw: ");
     Serial.print(euler_angles.x(), 4); Serial.print(", ");
     Serial.print(euler_angles.y(), 4); Serial.print(", ");
     Serial.println(euler_angles.z(), 4);
@@ -56,3 +64,16 @@ void loop()
 
 //ta bort R_mag2imu för riktiga sysm som är rätt monterat
 // fixa en wrap till yaw så att den kan vara global vinkel
+//vad extrem försiktig med gating
+//var konsekvent med axklarna samma gäller för cers cal
+
+//cross-scale factor för acc done
+//corss-scale for mag done (iron calibration)
+
+//att göra:
+//separeta accelerometer bias
+//corss-scale för gyro
+//borde studera innovationen se att den är gaussian
+//gyro borde scalfactor och corss coup fixas se woodman
+
+//ta reda på porjketionen i acc

@@ -38,16 +38,16 @@ namespace attitude
     
     // ------------ MAGNEOTOMETER ------------
     
-    const Eigen::Matrix3d Rm_d = 
+    const Eigen::Matrix3d Rm_d = 10000 *
     Eigen::Vector3d(1.6e-6, 1.1e-6, 2.4e-6).asDiagonal();
    
-    const Eigen::Matrix3d A_inv 
-    {{0.0169365, 9.07505e-05, 4.00309e-06}, 
-     {0.000417151, 0.0167964, -0.00145245}, 
-     {4.61765e-05, -0.000512614, 0.0200276}};
-    
-     const Eigen::Vector3d b_soft 
-     {-5.76838, -45.4158, 4.1294}; 
+    const Eigen::Matrix3d A_inv
+    {{ 0.0193446851, -0.0000635367, -0.0001303189},
+     {-0.0000635367,  0.0197935074, -0.0008194321},
+     {-0.0001303189, -0.0008194321,  0.0225671360}};
+ 
+     const Eigen::Vector3d b_soft
+     {-38.1131268, 2.7819039, 12.3036798}; 
 
     //uncertainty in initation
     const double quant_error_var = 0.1;

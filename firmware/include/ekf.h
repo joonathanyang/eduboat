@@ -21,6 +21,8 @@ private:
   
   void measurmentUpdateAcc(const Eigen::Vector3d&);  
   
+  void measurmentUpdateMagMadwick(const Eigen::Vector3d&);  
+
   void measurmentUpdateMag(const Eigen::Vector3d&);  
 
   Eigentype::Vector7d state;
@@ -34,7 +36,8 @@ public:
   void fusion(
        const Eigen::Vector3d&,
        const Eigen::Vector3d&,
-       const Eigen::Vector3d&);
+       const Eigen::Vector3d&,
+       bool);
 
   Eigen::Vector3d calculateOrientation();   
 };
