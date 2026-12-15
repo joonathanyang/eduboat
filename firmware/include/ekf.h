@@ -15,15 +15,7 @@ class Ekf
 {
 private:
   void timeUpdate(const Eigen::Vector3d& omega);
-
-  //compare with simplifed time update
-  void timeUpdate2(const Eigen::Vector3d& omega);
-  
   void measurmentUpdateAcc(const Eigen::Vector3d&);  
-  
-  void measurmentUpdateMagMadwick(const Eigen::Vector3d&);  
-  void measurmentUpdateMag1(const Eigen::Vector3d&);  
-
   void measurmentUpdateMag(const Eigen::Vector3d&);  
 
   Eigentype::Vector7d state;
@@ -44,14 +36,15 @@ public:
 
   //debug
   double dbg_innov_deg = 0.0;
-  double dbg_cm_norm   = 0.0;   // NY
-  Eigen::Vector3d dbg_cm  = Eigen::Vector3d::Zero();   // NY
-  Eigen::Vector3d dbg_acc = Eigen::Vector3d::Zero();   // NY
-  
-  double dip_ref   = 0.0;    // referensinklination [grader]
-  int    dip_n     = 0;      // antal mätningar i referensen
-  double dbg_dip   = 0.0;    // aktuell inklination [grader]
-  bool   dbg_gated = false;  // true = mag hoppades över
+  double dbg_cm_norm   = 0.0;   
+  Eigen::Vector3d dbg_cm  = Eigen::Vector3d::Zero();  
+  Eigen::Vector3d dbg_acc = Eigen::Vector3d::Zero();  
+ 
+  //dip gating
+  double dip_ref   = 0.0;    
+  int    dip_n     = 0;      
+  double dbg_dip   = 0.0;    
+  bool   dbg_gated = false;  
 };
 
 #endif
