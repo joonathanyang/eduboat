@@ -32,7 +32,6 @@ void setup()
     sensors[0]->initGyroCal(cfg);
     ekfOBJ = new Ekf(cfg);
     loop_timer = micros();
-    Serial.println("x,y,z");
 }
 
 void loop()
@@ -53,10 +52,25 @@ void loop()
     ekfOBJ->fusion(gyro_meas, acc_meas, mag_meas, new_mag);
     Eigen::Vector3d euler_angles = ekfOBJ->calculateOrientation();
 
-    Serial.print("rroll, pitch, yaw: ");
-    Serial.print(euler_angles.x(), 4); Serial.print(", ");
-    Serial.print(euler_angles.y(), 4); Serial.print(", ");
-    Serial.println(euler_angles.z(), 4);
+    if (new_mag) {
+        Serial.printf("roll %.2f pitch %.2f yaw %.2f dip %.2f ref %.2f gated %d\n",
+        euler_angles.x(), euler_angles.y(), euler_angles.z(),
+        ekfOBJ->dbg_dip, ekfOBJ->dip_ref, (int)ekfOBJ->dbg_gated);
+    }
+        
+    // if (new_mag) {
+    //     Serial.printf("%.5f %.5f %.5f %.5f %.5f %.5f %.3f\n",
+    //     ekfOBJ->dbg_acc.x(), ekfOBJ->dbg_acc.y(), ekfOBJ->dbg_acc.z(),
+    //     ekfOBJ->dbg_cm.x(),  ekfOBJ->dbg_cm.y(),  ekfOBJ->dbg_cm.z(),
+    //     ekfOBJ->dbg_cm_norm);
+    //     }
+
+    // Serial.printf("|cm| %.3f\n", ekfOBJ->dbg_cm_norm);
+
+    // Serial.print("roll, ppitch, yaw: ");
+    // Serial.print(euler_angles.x(), 4); Serial.print(", ");
+    // Serial.print(euler_angles.y(), 4); Serial.print(", ");
+    // Serial.println(euler_angles.z(), 4);
     
     while(micros() - loop_timer < 4000);
     loop_timer = micros();

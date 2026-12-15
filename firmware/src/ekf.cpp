@@ -84,6 +84,8 @@ void Ekf::measurmentUpdateAcc(const Eigen::Vector3d& acc_meas)
   const Eigen::Vector3d yhat = quant::h_Omega(q, cfg.g0);
   const Eigen::Vector3d y_raw = cfg.T * (acc_meas - cfg.ba0);
   const Eigen::Vector3d y = y_raw.normalized();
+
+  dbg_acc = y_raw;
   
   //linearize by computing jacobians
   const Eigentype::Matrix3x12 jacobians = quant::dh_dq(q);
@@ -111,7 +113,7 @@ void Ekf::measurmentUpdateAcc(const Eigen::Vector3d& acc_meas)
 }
 
 //same method as madwich yaw correkts roll and pitch, not optimal
-//not same as petterson
+//not same as petterson, felet här blir att yaw har påverkar andra axlarna
 void Ekf::measurmentUpdateMagMadwick(const Eigen::Vector3d& mag_meas)
 {
   //breadboard kan inte montera så att mag och gyro axklar är samma
@@ -190,7 +192,8 @@ Eigen::Vector3d Ekf::calculateOrientation()
 }
 
 //only compensates for yaw. 50hz
-void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas)
+//funkar bra men mag återhemtar sig lite långsamt
+void Ekf::measurmentUpdateMag1(const Eigen::Vector3d& mag_meas)
 {
   const Eigen::Matrix3d R_mag2imu = (Eigen::Matrix3d() <<
      0,  1,  0,
@@ -241,7 +244,92 @@ void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas)
   state.head<4>() = state.head<4>().normalized();
 }
 
+// Funkar bra men har dessa nackdelar:
+//magnometer beter sig skumt vid höga vinklar, hoppar från nära singularitet
+//måste alltid projicera då P har en frihetsgrad mer än vinklar
+//error state fixar båda problmeen
+void Ekf::measurmentUpdateMag(const Eigen::Vector3d& mag_meas)
+{
+  // ---------- Inställningar ----------
+  const Eigen::Matrix3d R_mag2imu = (Eigen::Matrix3d() <<
+     0,  1,  0,
+    -1,  0,  0,
+     0,  0,  1).finished();
+  const double Rm_yaw = 1e-4;                       // varians för yaw [rad^2]
+
+  const Eigen::Vector4d q = state.head<4>();
+
+  // ---------- 1. Kalibrera mätningen (rotera först, kalibrera sedan) ----------
+  const Eigen::Vector3d cm = cfg.A_inv * (R_mag2imu * mag_meas - cfg.b_soft);
+  if (std::abs(cm.norm() - 1.0) > 0.5) return;      // stört fält -> hoppa över
+
+  //för att se vart vi borde kalibera mag
+  dbg_cm_norm = cm.norm();
+  dbg_cm = cm;
+
+  dbg_gated = false;
+
+// --- Grind 1: fältstyrka (Roetenberg m.fl. 2007) ---
+  if (std::abs(cm.norm() - 1.0) > 0.15) { dbg_gated = true; return; }
+
+  // --- Grind 2: inklination (Roetenberg m.fl. 2007) ---
+  const Eigen::Vector3d up_s = quant::rotMat(q).transpose() * Eigen::Vector3d::UnitZ();
+  const double dip = std::asin(std::clamp(up_s.dot(cm.normalized()), -1.0, 1.0)) * 180.0 / M_PI;
+  dbg_dip = dip;
+
+  if (dip_n < 200) {                         // lär in referensen vid start
+      dip_ref = (dip_ref * dip_n + dip) / (dip_n + 1);
+      dip_n++;
+  } else if (std::abs(dip - dip_ref) > 2.0) {
+      dbg_gated = true;
+      return;                                // stört fält → ingen mag-uppdatering
+  }
+
+  // ---------- 2. Rotationsmatrisen R (sensor -> värld) ----------
+  const Eigen::Matrix3d R = quant::rotMat(q);
+
+  // ---------- 3. Innovation: hur fel är yaw? ----------
+  const Eigen::Vector3d h = R * cm;                 // fältet i världen
+  if (std::hypot(h.x(), h.y()) < 0.1) return;       // för litet horisontellt fält
+  const double innov = -std::atan2(h.y(), h.x());   // sann - skattad yaw
+  dbg_innov_deg = innov * 180.0 / M_PI;      // <-- NY
+
+  // ---------- 4. Yaw = atan2(R10, R00): värdena ----------
+  const double r00 = R(0, 0);                       // nosen mot norr
+  const double r10 = R(1, 0);                       // nosen mot väster
+
+  // ---------- 5. Derivatorna av R00 och R10 ur dh_dq ----------
+  const Eigentype::Matrix3x12 J = quant::dh_dq(q);
+  const Eigen::RowVector4d dr00 = J.block<1, 4>(0, 0);   // dR00/dq
+  const Eigen::RowVector4d dr10 = J.block<1, 4>(0, 4);   // dR10/dq
+
+  // ---------- 6. H = d(yaw)/dq, derivatan av atan2 (kedjeregeln) ----------
+  //   d atan2(y,x) = (x*dy - y*dx) / (x^2 + y^2),  y = R10, x = R00
+  Eigen::Matrix<double, 1, 7> H = Eigen::Matrix<double, 1, 7>::Zero();
+  H.leftCols<4>() = (r00 * dr10 - r10 * dr00) / (r00 * r00 + r10 * r10);
+
+  // ---------- 7. Projektion: ta bort q:s längdriktning ----------
+  const Eigen::Matrix4d Pq = Eigen::Matrix4d::Identity() - q * q.transpose();
+  H.leftCols<4>() = H.leftCols<4>() * Pq;
+  // H(4..6) = 0: yaw beror inte direkt på gyrobias
+
+  // ---------- 8. Kalman-steget ----------
+  const double S = (H * P * H.transpose())(0, 0) + Rm_yaw;
+  const Eigen::Matrix<double, 7, 1> K = P * H.transpose() / S;
+
+  state = state + K * innov;
+  P = (Eigentype::Matrix7d::Identity() - K * H) * P;
+  P = 0.5 * (P + P.transpose());
+  state.head<4>() = state.head<4>().normalized();
+}
+//mag ska ge yaw relativ startpunkt så borde alltid börja som 0
 //vi vill bara ha ut "näsa" dvs norr och öst i x komponeten
 //För att ta ut H behöver vi dervatan av yaw vinkel
 //vi tar först ut yaw vinkel med Roch derverar, på papper ser vi
 // att dervatan av vinkel behövser R och R'
+
+//vi väljer att använda ESKF istället som löser det samt för koden lättare för exjobb
+//funkar bra med odometri
+//samma dip magnometer ska användas, kallibrear fysika värden
+//norm av magnometer med
+
